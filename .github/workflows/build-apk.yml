@@ -37,13 +37,15 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK unsigned (split per ABI)
-        # Tanpa signing config: Gradle menghasilkan
-        # app-arm64-v8a-release-unsigned.apk (tanpa tanda tangan apa pun).
+        # Tanpa signing config: Gradle menghasilkan APK tanpa tanda tangan
+        # apa pun. Namanya tetap app-arm64-v8a-release.apk (AGP 8.x tidak
+        # lagi memakai akhiran -unsigned) — tapi isinya unsigned.
         run: flutter build apk --release --split-per-abi
 
       - name: Upload arm64 APK (unsigned)
         uses: actions/upload-artifact@v4
         with:
           name: vektora-release-arm64-unsigned
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release-unsigned.apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error
           retention-days: 7

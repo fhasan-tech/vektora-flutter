@@ -1,8 +1,14 @@
 name: Build Vektora APK
 
 # Otomatis build APK tiap ada push ke main (atau manual lewat tombol Run workflow).
-# Dipakai untuk membuktikan build Flutter jalan di GitHub Actions,
-# karena di VM Muse build Gradle diblokir sandbox (Java tidak bisa TCP loopback).
+# Build Flutter jalan di GitHub Actions karena di VM Muse build Gradle
+# diblokir sandbox (Java tidak bisa TCP loopback).
+#
+# Build RELEASE + split-per-abi: hanya arm64-v8a yang di-upload sebagai
+# artifact, supaya ukuran kecil (bukan fat APK 4 arsitektur + debug).
+# Penandatanganan memakai keystore TES yang dibuat di runner (BUKAN
+# keystore release asli feby yang ada di Termux) — APK ini untuk uji
+# ukuran/fitur saja, bukan untuk rilis ke toko.
 on:
   push:
     branches: [main]
@@ -29,12 +35,22 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Generate test keystore (bukan keystore release asli)
+        run: |
+          keytool -genkeypair -v -keystore android/test-release.keystore -alias testkey -keyalg RSA -keysize 2048 -validity 10000 -storepass test1234 -keypass test1234 -dname "CN=Vektora Test,O=Vektora,C=ID" -noprompt
+          cat > android/key.properties <<'EOF'
+          storePassword=test1234
+          keyPassword=test1234
+          keyAlias=testkey
+          storeFile=test-release.keystore
+          EOF
 
-      - name: Upload APK
+      - name: Build release APK (split per ABI)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload arm64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: vektora-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: vektora-release-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           retention-days: 7

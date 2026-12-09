@@ -31,9 +31,10 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // SENGAJA TANPA signingConfig: build release ini unsigned.
+            // Feby menandatangani sendiri di Termux memakai keystore
+            // release miliknya (CN=feby hasan), seperti alur bungkus biasa.
+            // Jangan menambahkan key.properties / keystore ke repo ini.
         }
     }
 }

@@ -6,9 +6,10 @@ name: Build Vektora APK
 #
 # Build RELEASE + split-per-abi: hanya arm64-v8a yang di-upload sebagai
 # artifact, supaya ukuran kecil (bukan fat APK 4 arsitektur + debug).
-# Penandatanganan memakai keystore TES yang dibuat di runner (BUKAN
-# keystore release asli feby yang ada di Termux) — APK ini untuk uji
-# ukuran/fitur saja, bukan untuk rilis ke toko.
+# Build ini SENGAJA UNSIGNED — tidak memakai keystore apa pun di CI.
+# Feby menandatangani sendiri APK-nya di Termux memakai keystore release
+# miliknya (CN=feby hasan) + script sign-vektora.sh, seperti alur bungkus
+# biasa. Jangan pernah menambahkan keystore/password ke repo ini.
 on:
   push:
     branches: [main]
@@ -35,22 +36,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate test keystore (bukan keystore release asli)
-        run: |
-          keytool -genkeypair -v -keystore android/test-release.keystore -alias testkey -keyalg RSA -keysize 2048 -validity 10000 -storepass test1234 -keypass test1234 -dname "CN=Vektora Test,O=Vektora,C=ID" -noprompt
-          cat > android/key.properties <<'EOF'
-          storePassword=test1234
-          keyPassword=test1234
-          keyAlias=testkey
-          storeFile=test-release.keystore
-          EOF
-
-      - name: Build release APK (split per ABI)
+      - name: Build release APK unsigned (split per ABI)
+        # Tanpa signing config: Gradle menghasilkan
+        # app-arm64-v8a-release-unsigned.apk (tanpa tanda tangan apa pun).
         run: flutter build apk --release --split-per-abi
 
-      - name: Upload arm64 APK
+      - name: Upload arm64 APK (unsigned)
         uses: actions/upload-artifact@v4
         with:
-          name: vektora-release-arm64
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          name: vektora-release-arm64-unsigned
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release-unsigned.apk
           retention-days: 7

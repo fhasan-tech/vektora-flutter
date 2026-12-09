@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -83,22 +81,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Future<void> _importWebProject() async {
-    final result = await FilePicker.platform.pickFiles(
+    // file_picker v13: pickFiles mengembalikan List<PlatformFile>
+    // (kosong bila batal); isi dibaca lewat readAsBytes() — path bisa
+    // null untuk URI Storage Access Framework.
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: <String>['json'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.single;
+    if (files.isEmpty) return;
     String? text;
-    if (file.bytes != null) {
-      text = String.fromCharCodes(file.bytes!);
-    } else if (file.path != null) {
-      try {
-        text = await File(file.path!).readAsString();
-      } catch (_) {
-        text = null;
-      }
+    try {
+      final bytes = await files.single.readAsBytes();
+      text = String.fromCharCodes(bytes);
+    } catch (_) {
+      text = null;
     }
     if (text == null) {
       if (!mounted) return;

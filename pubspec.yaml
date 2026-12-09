@@ -33,7 +33,10 @@ dependencies:
   # Penyimpanan proyek lokal (JSON) di direktori dokumen aplikasi.
   path_provider: ^2.1.6
   # Pilih berkas proyek web (.json) untuk migrasi/import.
-  file_picker: ^8.0.0
+  # v13 (federated android_file_picker) — v8 gagal build di Actions:
+  # file_picker 8.3.7 dikompilasi ke android-34, sementara
+  # flutter_plugin_android_lifecycle 2.0.35 menuntut compileSdk 36.
+  file_picker: ^13.0.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

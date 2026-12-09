@@ -1,0 +1,40 @@
+name: Build Vektora APK
+
+# Otomatis build APK tiap ada push ke main (atau manual lewat tombol Run workflow).
+# Dipakai untuk membuktikan build Flutter jalan di GitHub Actions,
+# karena di VM Muse build Gradle diblokir sandbox (Java tidak bisa TCP loopback).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter 3.50.1
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vektora-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
